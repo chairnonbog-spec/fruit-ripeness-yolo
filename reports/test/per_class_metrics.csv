@@ -1,0 +1,10 @@
+﻿class_id,class_name,fruit,maturity,precision,recall,f1,ap50,ap50_95,instances
+0,apple_unripe,apple,unripe,0.996584,1.0,0.998289,0.995,0.951633,14
+1,apple_ripe,apple,ripe,0.972076,1.0,0.98584,0.995,0.911571,16
+2,apple_overripe,apple,overripe,0.969241,1.0,0.98438,0.995,0.952458,13
+3,banana_unripe,banana,unripe,0.973979,1.0,0.986818,0.995,0.856182,21
+4,banana_ripe,banana,ripe,1.0,0.984072,0.991972,0.995,0.856765,19
+5,banana_overripe,banana,overripe,0.981911,1.0,0.990873,0.995,0.895316,17
+6,orange_unripe,orange,unripe,0.95231,0.947368,0.949833,0.972143,0.898667,19
+7,orange_ripe,orange,ripe,0.949606,1.0,0.974152,0.995,0.9255,15
+8,orange_overripe,orange,overripe,0.974107,1.0,0.986884,0.995,0.8817,15

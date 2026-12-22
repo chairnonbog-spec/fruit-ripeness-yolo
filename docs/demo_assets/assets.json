@@ -1,0 +1,177 @@
+{
+  "generated_at": "2026-12-20T23:55:06+08:00",
+  "note": "演示视频剪辑素材；合成数据仅用于验证链路。",
+  "examples": [
+    "/workspace/fruit-ripeness-yolov8/examples/demo_01.jpg",
+    "/workspace/fruit-ripeness-yolov8/examples/demo_02.jpg",
+    "/workspace/fruit-ripeness-yolov8/examples/demo_03.jpg",
+    "/workspace/fruit-ripeness-yolov8/examples/demo_04.jpg",
+    "/workspace/fruit-ripeness-yolov8/examples/demo_05.jpg",
+    "/workspace/fruit-ripeness-yolov8/examples/demo_06.jpg"
+  ],
+  "demo_input_video": "/workspace/fruit-ripeness-yolov8/examples/demo_video.mp4",
+  "before_after": [
+    {
+      "file": "/workspace/fruit-ripeness-yolov8/docs/demo_assets/before_after_01.jpg",
+      "source_image": "/workspace/fruit-ripeness-yolov8/examples/demo_01.jpg",
+      "detections": 4,
+      "stats": {
+        "unripe": 1,
+        "ripe": 2,
+        "overripe": 1
+      }
+    },
+    {
+      "file": "/workspace/fruit-ripeness-yolov8/docs/demo_assets/before_after_02.jpg",
+      "source_image": "/workspace/fruit-ripeness-yolov8/examples/demo_02.jpg",
+      "detections": 1,
+      "stats": {
+        "unripe": 0,
+        "ripe": 0,
+        "overripe": 1
+      }
+    },
+    {
+      "file": "/workspace/fruit-ripeness-yolov8/docs/demo_assets/before_after_03.jpg",
+      "source_image": "/workspace/fruit-ripeness-yolov8/examples/demo_03.jpg",
+      "detections": 2,
+      "stats": {
+        "unripe": 0,
+        "ripe": 2,
+        "overripe": 0
+      }
+    }
+  ],
+  "demo_detected_video": {
+    "output_path": "/workspace/fruit-ripeness-yolov8/docs/demo_assets/demo_detected.mp4",
+    "stats": {
+      "total": 4,
+      "by_class": {
+        "apple_unripe": 0,
+        "apple_ripe": 1,
+        "apple_overripe": 0,
+        "banana_unripe": 1,
+        "banana_ripe": 1,
+        "banana_overripe": 0,
+        "orange_unripe": 0,
+        "orange_ripe": 0,
+        "orange_overripe": 1
+      },
+      "by_maturity": {
+        "unripe": 1,
+        "ripe": 2,
+        "overripe": 1
+      },
+      "by_fruit": {
+        "apple": 1,
+        "banana": 2,
+        "orange": 1
+      },
+      "present": [
+        "apple_ripe",
+        "banana_unripe",
+        "banana_ripe",
+        "orange_overripe"
+      ],
+      "class_names": [
+        "apple_unripe",
+        "apple_ripe",
+        "apple_overripe",
+        "banana_unripe",
+        "banana_ripe",
+        "banana_overripe",
+        "orange_unripe",
+        "orange_ripe",
+        "orange_overripe"
+      ]
+    },
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "banana_unripe",
+        "fruit": "banana",
+        "maturity": "unripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "未熟",
+        "conf": 0.968275249004364,
+        "xyxy": [
+          146.5845184326172,
+          78.96764373779297,
+          339.64813232421875,
+          249.3717041015625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "orange_overripe",
+        "fruit": "orange",
+        "maturity": "overripe",
+        "fruit_cn": "橙子",
+        "maturity_cn": "过熟",
+        "conf": 0.9525213837623596,
+        "xyxy": [
+          505.8786315917969,
+          170.6237030029297,
+          598.5858764648438,
+          273.0340270996094
+        ]
+      },
+      {
+        "class_id": 1,
+        "class_name": "apple_ripe",
+        "fruit": "apple",
+        "maturity": "ripe",
+        "fruit_cn": "苹果",
+        "maturity_cn": "成熟",
+        "conf": 0.9502339959144592,
+        "xyxy": [
+          443.6377258300781,
+          243.06158447265625,
+          557.7825927734375,
+          377.7011413574219
+        ]
+      },
+      {
+        "class_id": 4,
+        "class_name": "banana_ripe",
+        "fruit": "banana",
+        "maturity": "ripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "成熟",
+        "conf": 0.8705387711524963,
+        "xyxy": [
+          277.32208251953125,
+          56.77683639526367,
+          446.466552734375,
+          241.35678100585938
+        ]
+      }
+    ],
+    "frames": 84,
+    "processed_frames": 84,
+    "fps": 12.0,
+    "duration_s": 7.0,
+    "elapsed_s": 2.82,
+    "detect_stride": 1,
+    "detect_fps": 12.0,
+    "width": 640,
+    "height": 480,
+    "h264": true
+  },
+  "walkthrough_video": {
+    "file": "/workspace/fruit-ripeness-yolov8/docs/demo_assets/gradio_walkthrough.mp4",
+    "frames": 420,
+    "fps": 25,
+    "duration_s": 16.8,
+    "h264": true,
+    "screenshots": [
+      "walk_01_home.png",
+      "walk_02_uploaded.png",
+      "walk_03_image_result.png",
+      "walk_04_video_tab.png",
+      "walk_05_video_result.png",
+      "walk_06_stream_result.png"
+    ]
+  },
+  "contact_sheet": "/workspace/fruit-ripeness-yolov8/docs/demo_assets/contact_sheet.jpg"
+}

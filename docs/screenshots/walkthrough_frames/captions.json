@@ -1,0 +1,8 @@
+{
+  "walk_01_home.png": "开场：水果成熟度智能检测系统，YOLOv8 检测与成熟度分级一体化",
+  "walk_02_uploaded.png": "上传待检测的水果图片（支持本地上传、粘贴与示例图片）",
+  "walk_03_image_result.png": "点击开始检测：按成熟度着色画框，中文标签 + 置信度，实时统计 9 类数量",
+  "walk_04_video_tab.png": "视频检测：上传视频或直接使用预置示例视频",
+  "walk_05_video_result.png": "视频逐帧检测完成：输出带标注视频与末帧统计（H.264）",
+  "walk_06_stream_result.png": "手机 IP Webcam / RTSP 实时视频流检测：实时画框与数量统计"
+}

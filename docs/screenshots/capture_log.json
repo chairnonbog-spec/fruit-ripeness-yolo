@@ -1,0 +1,58 @@
+{
+  "captured_at": "2026-12-20T23:54:12+08:00",
+  "url": "http://127.0.0.1:7860",
+  "browser": "/opt/google/chrome/chrome",
+  "image_uploaded": "/workspace/fruit-ripeness-yolov8/examples/demo_01.jpg",
+  "steps": [
+    {
+      "step": "首页加载",
+      "ok": true,
+      "detail": "水果成熟度智能检测系统",
+      "time": "2026-12-20T23:54:16+08:00"
+    },
+    {
+      "step": "上传图片",
+      "ok": true,
+      "detail": "demo_01.jpg",
+      "time": "2026-12-20T23:54:18+08:00"
+    },
+    {
+      "step": "图片检测",
+      "ok": true,
+      "detail": "检测总数 | 4个 | 未熟 | 1个 | 成熟 | 2个 | 过熟 | 1个 | 苹果·成熟 | 1 | 香蕉·未熟 | 1 | 香蕉·成熟 | 1 | 橙子·过熟 | 1",
+      "time": "2026-12-20T23:54:22+08:00"
+    },
+    {
+      "step": "视频检测",
+      "ok": true,
+      "detail": "处理完成",
+      "time": "2026-12-20T23:54:32+08:00"
+    },
+    {
+      "step": "视频流检测",
+      "ok": true,
+      "detail": "实时检测中 · 第 23 帧 · 来源 http://127.0.0.1:43279/video",
+      "time": "2026-12-20T23:54:39+08:00"
+    }
+  ],
+  "errors": [],
+  "image_result_stats": "检测总数\n4个\n未熟\n1个\n成熟\n2个\n过熟\n1个\n苹果·成熟\n1\n香蕉·未熟\n1\n香蕉·成熟\n1\n橙子·过熟\n1",
+  "video_result_info": "处理完成",
+  "stream_status": "实时检测中 · 第 23 帧 · 来源 http://127.0.0.1:43279/video",
+  "stream_stop_text": "已请求停止拉流。",
+  "screenshots": [
+    "docs/screenshots/01_gradio_home.png",
+    "docs/screenshots/02_gradio_image_result.png",
+    "docs/screenshots/03_gradio_video_result.png",
+    "docs/screenshots/04_gradio_stream_result.png",
+    "docs/screenshots/05_image_result_closeup.png"
+  ],
+  "walkthrough_frames": [
+    "docs/screenshots/walkthrough_frames/walk_01_home.png",
+    "docs/screenshots/walkthrough_frames/walk_02_uploaded.png",
+    "docs/screenshots/walkthrough_frames/walk_03_image_result.png",
+    "docs/screenshots/walkthrough_frames/walk_04_video_tab.png",
+    "docs/screenshots/walkthrough_frames/walk_05_video_result.png",
+    "docs/screenshots/walkthrough_frames/walk_06_stream_result.png"
+  ]
+}

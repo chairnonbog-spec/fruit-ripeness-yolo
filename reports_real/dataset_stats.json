@@ -1,0 +1,151 @@
+{
+  "generated_at": "2026-12-22T13:53:06+08:00",
+  "dataset_dir": "/workspace/fruit-ripeness-yolov8/dataset_real",
+  "synthetic": false,
+  "note": "",
+  "class_names": [
+    "apple_unripe",
+    "apple_ripe",
+    "apple_overripe",
+    "banana_unripe",
+    "banana_ripe",
+    "banana_overripe",
+    "orange_unripe",
+    "orange_ripe",
+    "orange_overripe"
+  ],
+  "totals": {
+    "images": 2953,
+    "instances": 3384,
+    "objects_per_image": 1.15
+  },
+  "by_class": {
+    "apple_unripe": 153,
+    "apple_ripe": 450,
+    "apple_overripe": 384,
+    "banana_unripe": 427,
+    "banana_ripe": 570,
+    "banana_overripe": 409,
+    "orange_unripe": 231,
+    "orange_ripe": 361,
+    "orange_overripe": 399
+  },
+  "by_maturity": {
+    "unripe": 811,
+    "ripe": 1381,
+    "overripe": 1192
+  },
+  "by_fruit": {
+    "apple": 987,
+    "banana": 1406,
+    "orange": 991
+  },
+  "by_split": {
+    "train": {
+      "images": 2157,
+      "instances": 2453,
+      "objects_per_image": 1.14,
+      "by_class": {
+        "apple_unripe": 107,
+        "apple_ripe": 320,
+        "apple_overripe": 269,
+        "banana_unripe": 298,
+        "banana_ripe": 385,
+        "banana_overripe": 286,
+        "orange_unripe": 208,
+        "orange_ripe": 300,
+        "orange_overripe": 280
+      },
+      "by_maturity": {
+        "unripe": 613,
+        "ripe": 1005,
+        "overripe": 835
+      },
+      "by_fruit": {
+        "apple": 696,
+        "banana": 969,
+        "orange": 788
+      }
+    },
+    "val": {
+      "images": 528,
+      "instances": 618,
+      "objects_per_image": 1.17,
+      "by_class": {
+        "apple_unripe": 29,
+        "apple_ripe": 79,
+        "apple_overripe": 77,
+        "banana_unripe": 85,
+        "banana_ripe": 128,
+        "banana_overripe": 85,
+        "orange_unripe": 15,
+        "orange_ripe": 41,
+        "orange_overripe": 79
+      },
+      "by_maturity": {
+        "unripe": 129,
+        "ripe": 248,
+        "overripe": 241
+      },
+      "by_fruit": {
+        "apple": 185,
+        "banana": 298,
+        "orange": 135
+      }
+    },
+    "test": {
+      "images": 268,
+      "instances": 313,
+      "objects_per_image": 1.17,
+      "by_class": {
+        "apple_unripe": 17,
+        "apple_ripe": 51,
+        "apple_overripe": 38,
+        "banana_unripe": 44,
+        "banana_ripe": 57,
+        "banana_overripe": 38,
+        "orange_unripe": 8,
+        "orange_ripe": 20,
+        "orange_overripe": 40
+      },
+      "by_maturity": {
+        "unripe": 69,
+        "ripe": 128,
+        "overripe": 116
+      },
+      "by_fruit": {
+        "apple": 106,
+        "banana": 139,
+        "orange": 68
+      }
+    }
+  },
+  "bbox_norm_stats": {
+    "width": {
+      "mean": 0.7338,
+      "min": 0.0156,
+      "max": 1.0,
+      "median": 0.7769
+    },
+    "height": {
+      "mean": 0.7511,
+      "min": 0.0078,
+      "max": 1.0,
+      "median": 0.7969
+    },
+    "area": {
+      "mean": 0.5859,
+      "min": 0.0001,
+      "max": 1.0,
+      "median": 0.569
+    }
+  },
+  "split_manifest": {
+    "seed": 42,
+    "ratios": null
+  },
+  "artifacts": {
+    "class_distribution": "reports_real/dataset_class_distribution.png",
+    "samples": "reports_real/dataset_samples.jpg"
+  }
+}

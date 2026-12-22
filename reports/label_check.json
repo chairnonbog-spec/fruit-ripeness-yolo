@@ -1,0 +1,54 @@
+{
+  "dataset_dir": "dataset",
+  "splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "nc": 9,
+  "class_names": [
+    "apple_unripe",
+    "apple_ripe",
+    "apple_overripe",
+    "banana_unripe",
+    "banana_ripe",
+    "banana_overripe",
+    "orange_unripe",
+    "orange_ripe",
+    "orange_overripe"
+  ],
+  "summary": {
+    "images_checked": 600,
+    "labels_checked": 600,
+    "boxes_checked": 1448,
+    "issues_total": 0,
+    "errors": 0,
+    "warnings": 0,
+    "counts_by_type": {},
+    "passed": true
+  },
+  "split_reports": {
+    "train": {
+      "images": 421,
+      "labels": 421,
+      "boxes": 1003,
+      "missing_label": 0,
+      "empty_label": 0
+    },
+    "val": {
+      "images": 120,
+      "labels": 120,
+      "boxes": 296,
+      "missing_label": 0,
+      "empty_label": 0
+    },
+    "test": {
+      "images": 59,
+      "labels": 59,
+      "boxes": 149,
+      "missing_label": 0,
+      "empty_label": 0
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-12-22T14:25:39+08:00",
+  "dataset": {
+    "data_yaml": "/workspace/real_work/data.yaml",
+    "synthetic": false,
+    "train_images": 2157,
+    "val_images": 528,
+    "class_names": [
+      "apple_unripe",
+      "apple_ripe",
+      "apple_overripe",
+      "banana_unripe",
+      "banana_ripe",
+      "banana_overripe",
+      "orange_unripe",
+      "orange_ripe",
+      "orange_overripe"
+    ]
+  },
+  "model": {
+    "architecture": "yolov8n",
+    "initial_weights": "weights/pretrained/yolov8n.pt",
+    "imgsz": 416,
+    "device": "cpu"
+  },
+  "epochs_requested": 15,
+  "epochs_completed": 15,
+  "early_stopped": false,
+  "patience": 6,
+  "duration_seconds": 1985.43,
+  "wall_clock_seconds": 2004.27,
+  "best_epoch": 15,
+  "best_metrics_from_csv": {
+    "precision": 0.81253,
+    "recall": 0.73283,
+    "mAP50": 0.82937,
+    "mAP50_95": 0.59709
+  },
+  "final_val_metrics": {
+    "precision": 0.81253,
+    "recall": 0.73283,
+    "mAP50": 0.82937,
+    "mAP50_95": 0.59709
+  },
+  "config": {
+    "epochs": 15,
+    "imgsz": 416,
+    "batch": 16,
+    "device": "cpu",
+    "workers": 0,
+    "patience": 6,
+    "seed": 42,
+    "optimizer": "AdamW",
+    "lr0": 0.0015,
+    "lrf": 0.01,
+    "weight_decay": 0.0005,
+    "warmup_epochs": 1.0,
+    "cos_lr": true,
+    "close_mosaic": 3,
+    "deterministic": true,
+    "amp": false,
+    "cache": false,
+    "project": "runs/train",
+    "name": "fruit_yolov8n_real",
+    "exist_ok": true,
+    "plots": true,
+    "save": true,
+    "hsv_h": 0.015,
+    "hsv_s": 0.7,
+    "hsv_v": 0.4,
+    "degrees": 15.0,
+    "translate": 0.1,
+    "scale": 0.5,
+    "shear": 2.0,
+    "perspective": 0.0,
+    "flipud": 0.1,
+    "fliplr": 0.5,
+    "mosaic": 1.0,
+    "mixup": 0.15,
+    "erasing": 0.2,
+    "copy_paste": 0.0,
+    "model": "weights/pretrained/yolov8n.pt",
+    "data": "/workspace/real_work/data.yaml"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_count": 5,
+    "torch": "2.16.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "ultralytics": "8.4.106",
+    "cv2": "4.13.0",
+    "gradio": "6.9.0",
+    "numpy": "2.5.5",
+    "PIL": "12.3.0",
+    "matplotlib": "3.11.0",
+    "pandas": "3.0.5",
+    "cuda_available": false,
+    "torch_device": "cpu"
+  },
+  "artifacts": {
+    "best": "weights/best_real.pt",
+    "last": "weights/last_real.pt",
+    "results_csv": "reports_real/results.csv",
+    "results_png": "reports_real/results.png",
+    "training_curves": "reports_real/training_curves.png",
+    "training_summary": "reports_real/training_summary.json"
+  },
+  "run_dir": "runs/train/fruit_yolov8n_real",
+  "note": "",
+  "real_dataset_note": "Fruit Ripeness (Roboflow Fruitectives Team, CC BY 4.0; Kaggle killa92 mirror): Apple/Banana/Orange only, Rotten merged into Overripe, MD5+pHash dedup, grouped 7:2:1 split, 2650 unique subset + 303 train oversampled copies.",
+  "actual_counts": {
+    "raw_target_images": 9018,
+    "dedup_unique_groups": 5119,
+    "selected_unique_images": 2650,
+    "train_oversampled_copies": 303,
+    "total_images": 2953,
+    "total_boxes_effective": 3384,
+    "splits": {
+      "train": {
+        "images": 2157,
+        "boxes": 2453
+      },
+      "val": {
+        "images": 528,
+        "boxes": 618
+      },
+      "test": {
+        "images": 268,
+        "boxes": 313
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+# CPU 小模型训练配置（yolov8n），供 scripts/train.py 读取；命令行参数可覆盖
+model: weights/pretrained/yolov8n.pt   # 若文件不存在，脚本会尝试自动下载 yolov8n.pt
+data: data.yaml
+epochs: 20
+imgsz: 416
+batch: 16
+device: cpu
+workers: 0
+patience: 8              # 早停：验证集 fitness 连续 8 轮不提升则停止
+seed: 42
+optimizer: AdamW
+lr0: 0.0015
+lrf: 0.01
+weight_decay: 0.0005
+warmup_epochs: 1.0
+cos_lr: true
+close_mosaic: 3          # 最后 3 轮关闭 mosaic，稳定收敛
+deterministic: true
+amp: false
+cache: false
+project: runs/train
+name: fruit_yolov8n
+exist_ok: true
+plots: true
+save: true
+
+# 数据增强（覆盖 mosaic / mixup / HSV / 翻转 / 旋转 / 平移缩放 / 剪切 / 随机擦除）
+hsv_h: 0.015
+hsv_s: 0.70
+hsv_v: 0.40
+degrees: 15.0
+translate: 0.10
+scale: 0.50
+shear: 2.0
+perspective: 0.0
+flipud: 0.10
+fliplr: 0.50
+mosaic: 1.0
+mixup: 0.15
+erasing: 0.20
+copy_paste: 0.0

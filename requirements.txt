@@ -1,0 +1,24 @@
+# 水果成熟度 YOLOv8 检测系统依赖（已在 Python 3.13.5 / Linux x86_64 / CPU 环境验证）
+# 建议先安装 CPU 版 PyTorch（避免下载巨大的 CUDA 依赖）：
+#   pip install torch==2.16.0+cpu torchvision==0.29.2+cpu --index-url https://download.pytorch.org/whl/cpu
+# 然后：
+#   pip install -r requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.16.0+cpu
+torchvision==0.29.2+cpu
+ultralytics==8.4.106
+opencv-python==4.13.0.92
+gradio==6.9.0
+numpy==2.5.5
+pillow==12.3.0
+matplotlib==3.11.0
+seaborn==0.13.2
+pandas==3.0.5
+PyYAML==6.0.3
+pytest==9.1.1
+
+# 可选（仅重新生成 docs/ 截图与界面录屏素材时需要；系统 Chromium 可复用）：
+# playwright==1.61.0
+# labelImg（仅人工标注真实数据时需要，建议单独安装）：
+# labelImg==1.8.6

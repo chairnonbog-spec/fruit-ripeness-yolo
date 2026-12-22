@@ -1,0 +1,33 @@
+{
+  "tested_at": "2026-12-22 14:45:26",
+  "server_url": "http://127.0.0.1:7860",
+  "startup_model_path": "/workspace/fruit-ripeness-yolov8/weights/best.pt",
+  "weights_sha256": "6b75c84166aaea2bbbbe6ac7d03de556de9c94272285a57c29fa85c55a902dee",
+  "input_image": "/workspace/fruit-ripeness-yolov8/dataset_real/images/test/banana-14-_jpg.rf.4e8b771d93427eda344c396a47cceb17.jpg",
+  "ground_truth_classes": [
+    "banana_ripe",
+    "banana_ripe",
+    "banana_ripe",
+    "banana_ripe",
+    "banana_ripe",
+    "banana_ripe",
+    "banana_ripe",
+    "banana_ripe"
+  ],
+  "ground_truth_boxes": 8,
+  "ui_stats_text": "检测总数 | 1个 | 未熟 | 0个 | 成熟 | 1个 | 过熟 | 0个 | 香蕉·成熟 | 1",
+  "counts_table_rows": 12,
+  "page_title": "水果成熟度智能检测系统",
+  "screenshot": "/workspace/fruit-ripeness-yolov8/reports_real/gradio_smoke_real.png",
+  "multi_class_check": {
+    "input_image": "/workspace/fruit-ripeness-yolov8/dataset_real/images/test/Image_81_png.rf.b6a060a1a1c6137e4059be8d7438a02e.jpg",
+    "ground_truth_classes": [
+      "apple_ripe",
+      "apple_unripe",
+      "apple_unripe"
+    ],
+    "ground_truth_boxes": 3,
+    "ui_stats_text": "检测总数 | 3个 | 未熟 | 2个 | 成熟 | 1个 | 过熟 | 0个 | 苹果·未熟 | 2 | 苹果·成熟 | 1",
+    "screenshot": "/workspace/fruit-ripeness-yolov8/reports_real/gradio_smoke_real_multi.png"
+  }
+}

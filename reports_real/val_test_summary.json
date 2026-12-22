@@ -1,0 +1,536 @@
+{
+  "generated_at": "2026-12-22T14:29:01+08:00",
+  "dataset": {
+    "name": "fruit-ripeness-real-9class",
+    "synthetic": false,
+    "source": {
+      "name": "Fruit Ripeness (Roboflow Universe: fruitectives-team/fruit-ripeness-unjex, v2; Kaggle mirror killa92/fruit-ripeness-object-detection-dataset)",
+      "license": "CC BY 4.0 (original Roboflow; Kaggle mirror lists Apache-2.0)",
+      "url": "https://universe.roboflow.com/fruitectives-team/fruit-ripeness-unjex/dataset/2",
+      "kaggle_mirror": "https://www.kaggle.com/datasets/killa92/fruit-ripeness-object-detection-dataset",
+      "attribution": "Fruitectives Team (Roboflow Universe), Fruit Ripeness, CC BY 4.0",
+      "modifications": "Apple/Banana/Orange only; Rotten merged into Overripe; MD5+64-bit pHash dedup; grouped 7:2:1 resplit; 2650 unique balanced subset + 303 train oversampled copies; duplicate boxes removed"
+    },
+    "raw": {
+      "source_images": 15239,
+      "target_fruit_images_before_dedup": 9018,
+      "unique_groups_after_dedup": 5119,
+      "removed_as_duplicates": 3899
+    },
+    "dedup": {
+      "method": "MD5 exact + 64-bit pHash DCT (Hamming <= 5) + same target-class signature; LSH 8x8-bit buckets",
+      "phash_threshold": 5,
+      "target_images_before_dedup": 9018,
+      "md5_duplicate_links": 8,
+      "phash_candidate_pairs_checked": 557334,
+      "phash_union_ops": 3891,
+      "unique_groups": 5119,
+      "removed_as_duplicates": 3899,
+      "group_size_histogram": {
+        "1": 3945,
+        "2": 747,
+        "3": 206,
+        "4": 66,
+        "5": 34,
+        "6": 22,
+        "7": 13,
+        "8": 15,
+        "9": 10,
+        "10": 8,
+        "11": 7,
+        "12": 6,
+        "13": 4,
+        "15": 3,
+        "18": 1,
+        "21": 1,
+        "23": 3,
+        "24": 1,
+        "25": 2,
+        "26": 2,
+        "27": 1,
+        "28": 2,
+        "29": 1,
+        "30": 1,
+        "31": 1,
+        "32": 1,
+        "33": 1,
+        "34": 1,
+        "37": 2,
+        "40": 1,
+        "41": 1,
+        "42": 1,
+        "43": 1,
+        "61": 1,
+        "65": 1,
+        "66": 1,
+        "67": 1,
+        "109": 1,
+        "147": 1,
+        "149": 1,
+        "358": 1
+      }
+    },
+    "subset": {
+      "target_images": 2650,
+      "available_groups": 5119,
+      "selected_groups": 2650,
+      "primary_class_rule": "rarest target class present in image (by global target box count)",
+      "quotas_by_primary_class": {
+        "apple_unripe": 146,
+        "apple_ripe": 377,
+        "apple_overripe": 377,
+        "banana_unripe": 377,
+        "banana_ripe": 376,
+        "banana_overripe": 376,
+        "orange_unripe": 75,
+        "orange_ripe": 170,
+        "orange_overripe": 376
+      },
+      "available_by_primary_class": {
+        "apple_unripe": 146,
+        "apple_ripe": 502,
+        "apple_overripe": 394,
+        "banana_unripe": 509,
+        "banana_ripe": 1296,
+        "banana_overripe": 581,
+        "orange_unripe": 75,
+        "orange_ripe": 170,
+        "orange_overripe": 1446
+      }
+    },
+    "oversampling": {
+      "target_classes": [
+        "orange_unripe",
+        "orange_ripe"
+      ],
+      "min_boxes": 300,
+      "max_repeat": 3,
+      "per_class": {
+        "orange_unripe": {
+          "before_boxes": 52,
+          "after_boxes": 208,
+          "copies_added": 156
+        },
+        "orange_ripe": {
+          "before_boxes": 134,
+          "after_boxes": 300,
+          "copies_added": 147
+        }
+      }
+    },
+    "counts_original_unique_subset": {
+      "apple_unripe": 153,
+      "apple_ripe": 450,
+      "apple_overripe": 384,
+      "banana_unripe": 427,
+      "banana_ripe": 570,
+      "banana_overripe": 409,
+      "orange_unripe": 75,
+      "orange_ripe": 195,
+      "orange_overripe": 399,
+      "total": 3062,
+      "images": 2650
+    },
+    "counts_effective": {
+      "apple_unripe": 153,
+      "apple_ripe": 450,
+      "apple_overripe": 384,
+      "banana_unripe": 427,
+      "banana_ripe": 570,
+      "banana_overripe": 409,
+      "orange_unripe": 231,
+      "orange_ripe": 361,
+      "orange_overripe": 399
+    },
+    "splits": {
+      "train": {
+        "images": 2157,
+        "boxes": 2453,
+        "by_class": {
+          "apple_unripe": 107,
+          "apple_ripe": 320,
+          "apple_overripe": 269,
+          "banana_unripe": 298,
+          "banana_ripe": 385,
+          "banana_overripe": 286,
+          "orange_unripe": 208,
+          "orange_ripe": 300,
+          "orange_overripe": 280
+        },
+        "oversampled_images": 303
+      },
+      "val": {
+        "images": 528,
+        "boxes": 618,
+        "by_class": {
+          "apple_unripe": 29,
+          "apple_ripe": 79,
+          "apple_overripe": 77,
+          "banana_unripe": 85,
+          "banana_ripe": 128,
+          "banana_overripe": 85,
+          "orange_unripe": 15,
+          "orange_ripe": 41,
+          "orange_overripe": 79
+        },
+        "oversampled_images": 0
+      },
+      "test": {
+        "images": 268,
+        "boxes": 313,
+        "by_class": {
+          "apple_unripe": 17,
+          "apple_ripe": 51,
+          "apple_overripe": 38,
+          "banana_unripe": 44,
+          "banana_ripe": 57,
+          "banana_overripe": 38,
+          "orange_unripe": 8,
+          "orange_ripe": 20,
+          "orange_overripe": 40
+        },
+        "oversampled_images": 0
+      }
+    },
+    "total": {
+      "images": 2953,
+      "boxes": 3384
+    }
+  },
+  "training": {
+    "epochs_requested": 15,
+    "epochs_completed": 15,
+    "early_stopped": false,
+    "patience": 6,
+    "duration_seconds": 1985.43,
+    "wall_clock_seconds": 2004.27,
+    "best_epoch": 15,
+    "config": {
+      "epochs": 15,
+      "imgsz": 416,
+      "batch": 16,
+      "device": "cpu",
+      "workers": 0,
+      "patience": 6,
+      "seed": 42,
+      "optimizer": "AdamW",
+      "lr0": 0.0015,
+      "lrf": 0.01,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 1.0,
+      "cos_lr": true,
+      "close_mosaic": 3,
+      "deterministic": true,
+      "amp": false,
+      "cache": false,
+      "project": "runs/train",
+      "name": "fruit_yolov8n_real",
+      "exist_ok": true,
+      "plots": true,
+      "save": true,
+      "hsv_h": 0.015,
+      "hsv_s": 0.7,
+      "hsv_v": 0.4,
+      "degrees": 15.0,
+      "translate": 0.1,
+      "scale": 0.5,
+      "shear": 2.0,
+      "perspective": 0.0,
+      "flipud": 0.1,
+      "fliplr": 0.5,
+      "mosaic": 1.0,
+      "mixup": 0.15,
+      "erasing": 0.2,
+      "copy_paste": 0.0,
+      "model": "weights/pretrained/yolov8n.pt",
+      "data": "/workspace/real_work/data.yaml"
+    },
+    "model": "yolov8n",
+    "initial_weights": "weights/pretrained/yolov8n.pt",
+    "imgsz": 416,
+    "device": "cpu"
+  },
+  "val": {
+    "split": "val",
+    "images": 528,
+    "instances": 618,
+    "overall": {
+      "mAP50": 0.840929,
+      "mAP50_95": 0.60008,
+      "mAP75": 0.698289,
+      "precision": 0.814502,
+      "recall": 0.761577,
+      "f1": 0.787151
+    },
+    "per_class": {
+      "apple_unripe": {
+        "class_id": 0,
+        "fruit": "apple",
+        "maturity": "unripe",
+        "fruit_cn": "苹果",
+        "maturity_cn": "未熟",
+        "precision": 0.763478,
+        "recall": 0.689655,
+        "f1": 0.724691,
+        "ap50": 0.722418,
+        "ap50_95": 0.626749,
+        "instances": 29
+      },
+      "apple_ripe": {
+        "class_id": 1,
+        "fruit": "apple",
+        "maturity": "ripe",
+        "fruit_cn": "苹果",
+        "maturity_cn": "成熟",
+        "precision": 0.742725,
+        "recall": 0.767438,
+        "f1": 0.754879,
+        "ap50": 0.801759,
+        "ap50_95": 0.57325,
+        "instances": 79
+      },
+      "apple_overripe": {
+        "class_id": 2,
+        "fruit": "apple",
+        "maturity": "overripe",
+        "fruit_cn": "苹果",
+        "maturity_cn": "过熟",
+        "precision": 0.812304,
+        "recall": 0.955518,
+        "f1": 0.87811,
+        "ap50": 0.917135,
+        "ap50_95": 0.715832,
+        "instances": 77
+      },
+      "banana_unripe": {
+        "class_id": 3,
+        "fruit": "banana",
+        "maturity": "unripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "未熟",
+        "precision": 0.883165,
+        "recall": 0.711483,
+        "f1": 0.788082,
+        "ap50": 0.864773,
+        "ap50_95": 0.624431,
+        "instances": 85
+      },
+      "banana_ripe": {
+        "class_id": 4,
+        "fruit": "banana",
+        "maturity": "ripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "成熟",
+        "precision": 0.881347,
+        "recall": 0.617188,
+        "f1": 0.725984,
+        "ap50": 0.81409,
+        "ap50_95": 0.446191,
+        "instances": 128
+      },
+      "banana_overripe": {
+        "class_id": 5,
+        "fruit": "banana",
+        "maturity": "overripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "过熟",
+        "precision": 0.924364,
+        "recall": 0.718913,
+        "f1": 0.808795,
+        "ap50": 0.88159,
+        "ap50_95": 0.513158,
+        "instances": 85
+      },
+      "orange_unripe": {
+        "class_id": 6,
+        "fruit": "orange",
+        "maturity": "unripe",
+        "fruit_cn": "橙子",
+        "maturity_cn": "未熟",
+        "precision": 0.4797,
+        "recall": 0.733333,
+        "f1": 0.580001,
+        "ap50": 0.727529,
+        "ap50_95": 0.49279,
+        "instances": 15
+      },
+      "orange_ripe": {
+        "class_id": 7,
+        "fruit": "orange",
+        "maturity": "ripe",
+        "fruit_cn": "橙子",
+        "maturity_cn": "成熟",
+        "precision": 0.942378,
+        "recall": 0.853659,
+        "f1": 0.895827,
+        "ap50": 0.932273,
+        "ap50_95": 0.72223,
+        "instances": 41
+      },
+      "orange_overripe": {
+        "class_id": 8,
+        "fruit": "orange",
+        "maturity": "overripe",
+        "fruit_cn": "橙子",
+        "maturity_cn": "过熟",
+        "precision": 0.901061,
+        "recall": 0.807006,
+        "f1": 0.851444,
+        "ap50": 0.906789,
+        "ap50_95": 0.686091,
+        "instances": 79
+      }
+    }
+  },
+  "test": {
+    "split": "test",
+    "images": 268,
+    "instances": 313,
+    "overall": {
+      "mAP50": 0.839929,
+      "mAP50_95": 0.58641,
+      "mAP75": 0.685334,
+      "precision": 0.792669,
+      "recall": 0.822991,
+      "f1": 0.807545
+    },
+    "per_class": {
+      "apple_unripe": {
+        "class_id": 0,
+        "fruit": "apple",
+        "maturity": "unripe",
+        "fruit_cn": "苹果",
+        "maturity_cn": "未熟",
+        "precision": 0.893148,
+        "recall": 0.764706,
+        "f1": 0.823952,
+        "ap50": 0.792797,
+        "ap50_95": 0.627752,
+        "instances": 17
+      },
+      "apple_ripe": {
+        "class_id": 1,
+        "fruit": "apple",
+        "maturity": "ripe",
+        "fruit_cn": "苹果",
+        "maturity_cn": "成熟",
+        "precision": 0.847871,
+        "recall": 0.874344,
+        "f1": 0.860904,
+        "ap50": 0.900092,
+        "ap50_95": 0.592493,
+        "instances": 51
+      },
+      "apple_overripe": {
+        "class_id": 2,
+        "fruit": "apple",
+        "maturity": "overripe",
+        "fruit_cn": "苹果",
+        "maturity_cn": "过熟",
+        "precision": 0.797896,
+        "recall": 0.973684,
+        "f1": 0.877069,
+        "ap50": 0.957919,
+        "ap50_95": 0.72095,
+        "instances": 38
+      },
+      "banana_unripe": {
+        "class_id": 3,
+        "fruit": "banana",
+        "maturity": "unripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "未熟",
+        "precision": 0.878869,
+        "recall": 0.824601,
+        "f1": 0.850871,
+        "ap50": 0.948509,
+        "ap50_95": 0.667179,
+        "instances": 44
+      },
+      "banana_ripe": {
+        "class_id": 4,
+        "fruit": "banana",
+        "maturity": "ripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "成熟",
+        "precision": 0.932105,
+        "recall": 0.722618,
+        "f1": 0.814101,
+        "ap50": 0.896688,
+        "ap50_95": 0.488423,
+        "instances": 57
+      },
+      "banana_overripe": {
+        "class_id": 5,
+        "fruit": "banana",
+        "maturity": "overripe",
+        "fruit_cn": "香蕉",
+        "maturity_cn": "过熟",
+        "precision": 0.823101,
+        "recall": 0.947368,
+        "f1": 0.880874,
+        "ap50": 0.954951,
+        "ap50_95": 0.541864,
+        "instances": 38
+      },
+      "orange_unripe": {
+        "class_id": 6,
+        "fruit": "orange",
+        "maturity": "unripe",
+        "fruit_cn": "橙子",
+        "maturity_cn": "未熟",
+        "precision": 0.326026,
+        "recall": 0.625,
+        "f1": 0.428519,
+        "ap50": 0.345792,
+        "ap50_95": 0.254618,
+        "instances": 8
+      },
+      "orange_ripe": {
+        "class_id": 7,
+        "fruit": "orange",
+        "maturity": "ripe",
+        "fruit_cn": "橙子",
+        "maturity_cn": "成熟",
+        "precision": 0.851357,
+        "recall": 0.859498,
+        "f1": 0.855408,
+        "ap50": 0.901002,
+        "ap50_95": 0.708981,
+        "instances": 20
+      },
+      "orange_overripe": {
+        "class_id": 8,
+        "fruit": "orange",
+        "maturity": "overripe",
+        "fruit_cn": "橙子",
+        "maturity_cn": "过熟",
+        "precision": 0.783645,
+        "recall": 0.815101,
+        "f1": 0.799064,
+        "ap50": 0.86161,
+        "ap50_95": 0.67543,
+        "instances": 40
+      }
+    }
+  },
+  "synthetic_reference": {
+    "val_overall": {
+      "mAP50": 0.994768,
+      "mAP50_95": 0.895599,
+      "mAP75": 0.994768,
+      "precision": 0.985556,
+      "recall": 0.97884,
+      "f1": 0.982186
+    },
+    "note": "Synthetic 600-image demo dataset metrics; not comparable as real accuracy."
+  },
+  "artifacts": {
+    "val_metrics": "reports_real/metrics.json",
+    "test_metrics": "reports_real/metrics_test.json",
+    "val_per_class": "reports_real/per_class_metrics.csv",
+    "test_per_class": "reports_real/per_class_metrics_test.csv",
+    "weights": "weights/best_real.pt",
+    "training_summary": "reports_real/training_summary.json"
+  }
+}
