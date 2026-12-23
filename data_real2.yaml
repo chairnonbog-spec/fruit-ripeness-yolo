@@ -1,0 +1,41 @@
+# 真实公开数据（非合成）配置，由 scripts/prepare_real_data.py 生成
+# 原始数据集：Fruit Ripeness (Roboflow Universe: fruitectives-team/fruit-ripeness-unjex v2)
+# 许可：CC BY 4.0；详见 dataset_real2/ATTRIBUTION.txt
+train: dataset_real2/images/train
+val: dataset_real2/images/val
+test: dataset_real2/images/test
+nc: 9
+names:
+  0: apple_unripe
+  1: apple_ripe
+  2: apple_overripe
+  3: banana_unripe
+  4: banana_ripe
+  5: banana_overripe
+  6: orange_unripe
+  7: orange_ripe
+  8: orange_overripe
+synthetic: false
+data_source:
+  name: 'Fruit Ripeness (Roboflow Universe: fruitectives-team/fruit-ripeness-unjex,
+    version 2; Kaggle mirror: killa92/fruit-ripeness-object-detection-dataset)'
+  license: CC BY 4.0 (original Roboflow Universe; Kaggle mirror lists Apache-2.0)
+  url: https://universe.roboflow.com/fruitectives-team/fruit-ripeness-unjex/dataset/2
+  kaggle_mirror: https://www.kaggle.com/datasets/killa92/fruit-ripeness-object-detection-dataset
+  attribution: Fruitectives Team (Roboflow Universe), Fruit Ripeness, CC BY 4.0
+  modifications: Apple/Banana/Orange only; Rotten merged into Overripe; MD5+64-bit
+    pHash dedup; grouped 7:2:1 resplit; full deduplicated dataset (no cap); train-only
+    oversampling for orange_unripe/orange_ripe
+maturity_groups:
+  unripe:
+  - 0
+  - 3
+  - 6
+  ripe:
+  - 1
+  - 4
+  - 7
+  overripe:
+  - 2
+  - 5
+  - 8

@@ -13,7 +13,8 @@
 > 默认 9 类：苹果、香蕉、橙子 × 未熟、成熟、过熟；支持图片、视频文件、浏览器摄像头、手机 IP Webcam / RTSP 实时视频流；中文 Gradio 界面；纯 CPU 可训练、可运行。
 
 > **重要声明（请写入报告/答辩）**
-> 仓库自带的数据集是**程序化合成演示数据集（synthetic）**，由 `src/synthetic.py` 用几何形状 + 颜色渐变 + 纹理/斑点 + 随机光照/遮挡/旋转生成，**仅用于验证训练、评估、演示全链路与工程正确性**。在合成数据上取得的 mAP 等指标**不代表真实场景检测精度**。真实课程项目请按 [`docs/annotation_guide.md`](docs/annotation_guide.md) 用手机实拍 + labelImg 标注数据后重新训练与评估。
+> 当前默认数据集为 **真实公开数据集 `dataset_real2`**（Fruit Ripeness，Roboflow Universe `fruitectives-team/fruit-ripeness-unjex` v2 / Kaggle 镜像 `killa92/fruit-ripeness-object-detection-dataset`，CC BY 4.0，署名 Fruitectives Team），共 5,415 图 / 6,562 框，9 类（苹果/香蕉/橙子 × 未熟/成熟/过熟）。默认权重 `weights/best.pt` 已切换为新版真实数据模型（val mAP50 0.8932 / mAP50-95 0.6481；test mAP50 0.8709 / mAP50-95 0.6446）。
+> 仓库仍保留程序化合成演示数据集与旧版结果，但**合成数据版指标仅作对照**，不代表真实场景精度；真实项目请以 `dataset_real2` 与 `reports_real2/` 为准。
 
 ---
 
@@ -31,46 +32,75 @@
 
 ---
 
-## 2. 实际训练与评估结果（沙盒真实运行）
+## 2. 实际训练与评估结果（真实数据集 dataset_real2）
 
-> 以下数字来自本仓库在沙盒中的**真实训练与验证输出**（`reports/metrics.json`、`reports/training_summary.json`、`reports/results.csv`），不是示例占位数字。
-> **数据为程序化合成演示数据（synthetic）**：train 421 张 / 1003 个目标，val 120 张 / 296 个目标，test 59 张 / 149 个目标；仅证明链路正确，不代表真实场景精度。
+> 以下数字来自本仓库在沙盒中的真实训练与评估输出（`reports_real2/metrics.json`、`reports_real2/metrics_test.json`、`reports_real2/training_summary.json`），不是示例占位数字。
+> 默认权重 `weights/best.pt` / `weights/last.pt` 已由 `weights/best_real2.pt` / `last_real2.pt` 覆盖；旧版合成数据版指标仅作对照（见 2.5）。
 
-### 2.1 总体指标（验证集 val，120 张 / 296 个实例）
+### 2.1 数据规模、来源与许可
 
-| 指标 | 数值 |
+| 项目 | 内容 |
 |---|---|
-| mAP50 | **0.9948** |
-| mAP50-95 | **0.8956** |
-| Precision（总体） | 0.9856 |
-| Recall（总体） | 0.9788 |
-| F1（总体） | 0.9822 |
-| 训练轮数 | 20 / 20（早停：否（未触发），patience=8） |
-| 最优轮次 | epoch 19 |
-| 训练耗时 | 538.3 秒（约 8 分 58 秒）（`results.csv` 累计；总耗时 549.1 秒（约 9 分 9 秒）） |
-| 模型 / 输入尺寸 | YOLOv8n / 416×416 / CPU（无 GPU） |
-| 评估命令 | `python scripts/evaluate.py --model weights/best.pt --data data.yaml --split val` |
+| 数据来源 | Fruit Ripeness（Roboflow Universe：`fruitectives-team/fruit-ripeness-unjex`，version 2；Kaggle 镜像：`killa92/fruit-ripeness-object-detection-dataset`） |
+| 许可与署名 | **CC BY 4.0**；署名：Fruitectives Team（Roboflow Universe）；Kaggle 镜像页面标注 Apache-2.0，本数据集按更严格的 CC BY 4.0 保留声明；详见 `dataset_real2/ATTRIBUTION.txt` |
+| 类别 | 9 类（苹果/香蕉/橙子 × 未熟/成熟/过熟；`Rotten` 并入 `Overripe`） |
+| 原始 / 过滤后 / 去重后 | 原始图 15,239 张 → 过滤含目标类别 9,018 张 → MD5 + 64 位 pHash 去重后 5,119 组（剔除 3,899 张重复/增强副本） |
+| 最终规模 | **5,415 张图 / 6,562 个框** |
+| 划分（按来源图分组 7:2:1） | train **3,879** 图 / 4,725 框；val **1,023** 图 / 1,248 框；test **513** 图 / 589 框 |
+| 过采样 | 仅 train：`orange_unripe` 52→208 框（4.0x，复制 156 张）、`orange_ripe` 138→300 框（2.174x，复制 140 张）；val/test 无过采样副本 |
 
-### 2.2 每类 P / R / AP（验证集）
+### 2.2 总体指标（默认权重 weights/best.pt）
+
+| 指标 | val | test |
+|---|---:|---:|
+| mAP50 | **0.8932** | **0.8709** |
+| mAP50-95 | **0.6481** | **0.6446** |
+| Precision（总体） | 0.8994 | 0.8775 |
+| Recall（总体） | 0.7688 | 0.7647 |
+| F1（总体） | 0.8290 | 0.8173 |
+| 图片 / 实例数 | 1023 / 1248 | 513 / 589 |
+| 训练轮数 | 20 / 20（早停：否，patience=8） | - |
+| 最优轮次 | epoch 20 | - |
+| 训练耗时 | 4926.2 秒（约 82.1 分钟；总耗时 4972.9 秒） | - |
+| 模型 / 输入尺寸 / batch | YOLOv8n / 416×416 / 16 / CPU（无 GPU） | - |
+| 预训练权重 | `weights/pretrained/yolov8n.pt`（COCO） | - |
+| 训练配置 | 20 epochs、imgsz=416、batch=16、device=cpu、seed=42、patience=8、AdamW、余弦学习率；增强沿用 `configs/train_cpu.yaml` | - |
+| 评估命令 | `python scripts/evaluate.py --model weights/best.pt --data data.yaml --split val --reports reports_real2` | `... --split test`（另存 `metrics_test.json`） |
+
+### 2.3 每类 P / R / AP（验证集 val）
 
 | 类别 | 中文 | Precision | Recall | F1 | AP50 | AP50-95 | 实例数 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| apple_unripe | 苹果·未熟 | 1.0000 | 0.8323 | 0.9085 | 0.9939 | 0.9169 | 34 |
-| apple_ripe | 苹果·成熟 | 0.9918 | 1.0000 | 0.9959 | 0.9950 | 0.9499 | 30 |
-| apple_overripe | 苹果·过熟 | 0.9925 | 1.0000 | 0.9962 | 0.9950 | 0.9136 | 34 |
-| banana_unripe | 香蕉·未熟 | 0.9934 | 1.0000 | 0.9967 | 0.9950 | 0.8679 | 31 |
-| banana_ripe | 香蕉·成熟 | 1.0000 | 0.9773 | 0.9885 | 0.9950 | 0.8902 | 37 |
-| banana_overripe | 香蕉·过熟 | 0.9954 | 1.0000 | 0.9977 | 0.9950 | 0.8603 | 32 |
-| orange_unripe | 橙子·未熟 | 0.9028 | 1.0000 | 0.9489 | 0.9940 | 0.8928 | 39 |
-| orange_ripe | 橙子·成熟 | 0.9966 | 1.0000 | 0.9983 | 0.9950 | 0.8873 | 31 |
-| orange_overripe | 橙子·过熟 | 0.9974 | 1.0000 | 0.9987 | 0.9950 | 0.8816 | 28 |
+| apple_unripe | 苹果·未熟 | 0.8848 | 0.6897 | 0.7751 | 0.8139 | 0.7086 | 29 |
+| apple_ripe | 苹果·成熟 | 0.8306 | 0.6832 | 0.7497 | 0.8256 | 0.5780 | 122 |
+| apple_overripe | 苹果·过熟 | 0.8903 | 0.9244 | 0.9070 | 0.9254 | 0.7539 | 79 |
+| banana_unripe | 香蕉·未熟 | 0.9162 | 0.7229 | 0.8081 | 0.9028 | 0.6629 | 121 |
+| banana_ripe | 香蕉·成熟 | 0.9484 | 0.5759 | 0.7167 | 0.8983 | 0.5347 | 415 |
+| banana_overripe | 香蕉·过熟 | 0.9721 | 0.8348 | 0.8982 | 0.9487 | 0.5730 | 125 |
+| orange_unripe | 橙子·未熟 | 0.8044 | 0.6000 | 0.6873 | 0.7824 | 0.5124 | 15 |
+| orange_ripe | 橙子·成熟 | 0.8887 | 0.9500 | 0.9183 | 0.9638 | 0.7431 | 40 |
+| orange_overripe | 橙子·过熟 | 0.9594 | 0.9387 | 0.9489 | 0.9783 | 0.7663 | 302 |
 
-> 混淆矩阵、PR 曲线、每类指标 CSV 见 `reports/`；`reports/metrics.json` 中 `per_class` 含每类 P/R/AP，`confusion_matrix` 含 10×10 原始与归一化矩阵（最后一行/列 background）。
->
-> 补充：test 集（59 张 / 149 个实例）指标另存于 `reports/metrics_test.json`：mAP50=0.9925、mAP50-95=0.9033、P=0.9744、R=0.9924（同样仅代表合成数据链路）。
-> Ultralytics 标准混淆矩阵在 `conf=0.001` 下统计，背景列包含大量低置信度假阳性；另提供业务阈值（`conf=0.25, IoU=0.45, match IoU=0.5`）下的可读混淆矩阵 `reports/confusion_matrix_conf25.png` 与 `metrics.json → confusion_matrix_operating_point`。
+> 混淆矩阵、PR 曲线、每类指标 CSV、预测网格与训练曲线见 `reports_real2/`；`metrics.json` 中 `per_class` 含每类 P/R/AP，`confusion_matrix` 含 10×10 原始与归一化矩阵（最后一行/列 background）。
+> 业务阈值（`conf=0.25, IoU=0.45, match IoU=0.5`）可读混淆矩阵见 `reports_real2/confusion_matrix_conf25.png`。
 
-### 2.3 运行环境
+### 2.4 新旧版本对比摘要
+
+| 指标 | 旧版 val（2,650 子集 / 15 轮） | 新版 val（5,415 全量 / 20 轮） | 旧版 test | 新版 test |
+|---|---:|---:|---:|---:|
+| mAP50 | 0.8409 | 0.8932 | 0.8399 | 0.8709 |
+| mAP50-95 | 0.6001 | 0.6481 | 0.5864 | 0.6446 |
+
+> 完整逐类 AP50 差异与 Δ 见 `reports_real2/comparison.md` / `comparison.csv`。新旧版 val/test 为各自去重全量重新划分，规模不同，非严格同集对比。
+
+### 2.5 对照：旧合成数据版指标（仅作对照）
+
+> **合成数据版指标仅作对照**，合成图像与真实照片存在域差异，不代表真实场景检测精度。
+- 合成演示数据（synthetic，600 张）：train 421 图 / 1,003 框，val 120 图 / 296 框，test 59 图 / 149 框。
+- 旧合成权重指标：val mAP50 0.9948 / mAP50-95 0.8956，test mAP50 0.9925 / mAP50-95 0.9033。
+- 旧真实子集（2,650 张、15 轮）指标：val mAP50 0.8409 / mAP50-95 0.6001，test mAP50 0.8399 / mAP50-95 0.5864。
+
+### 2.6 运行环境
 
 | 组件 | 版本 |
 |---|---|
@@ -91,7 +121,7 @@
 fruit-ripeness-yolov8/                 # 交付 zip 中目录名为「项目源代码」
 ├── README.md                          # 本文件
 ├── requirements.txt                   # 依赖（含 CPU 版 PyTorch 安装说明）
-├── data.yaml                          # 9 类配置 + train/val/test 路径（synthetic 标记）
+├── data.yaml                          # 9 类配置，指向 dataset_real2；synthetic: false；含 data_source 与 CC BY 4.0 署名
 ├── .gitignore
 ├── run_prepare_data.sh                # 一键：生成合成数据 → 划分 → 标注检查 → 统计可视化
 ├── run_train.sh                       # 一键：训练（缺数据时自动准备）并同步权重/曲线/摘要
@@ -122,16 +152,21 @@ fruit-ripeness-yolov8/                 # 交付 zip 中目录名为「项目源�
 │   └── smoke_test.py                  # 端到端冒烟（图片/视频/本地模拟 MJPEG 视频流）
 ├── tests/
 │   └── test_pipeline.py               # 最小回归测试（pytest）
-├── dataset/                           # SYNTHETIC 合成演示数据集（详见 DATASET_CARD.md）
+├── dataset_real2/                     # 默认真实数据集（5,415 图 / 6,562 框，含 dataset_stats.json、ATTRIBUTION.txt、manifest.json）
+├── dataset_real/                      # 旧版真实子集（2,650 张，保留作对照）
+├── dataset/                           # 旧合成演示数据集（仅作对照）
 │   ├── DATASET_CARD.md
 │   ├── SYNTHETIC_DATASET.txt
 │   ├── manifest.json / summary.json
 │   ├── images/{train,val,test}/synthetic_*.jpg
 │   └── labels/{train,val,test}/synthetic_*.txt
 ├── weights/
-│   ├── best.pt                        # 训练得到的最优权重（实际使用）
-│   ├── last.pt                        # 最后一轮权重
+│   ├── best.pt                        # 默认权重 = best_real2.pt（真实全量 20 轮最优）
+│   ├── last.pt                        # 默认权重 = last_real2.pt
+│   ├── best_real2.pt / last_real2.pt  # 新版真实全量训练权重
 │   └── pretrained/yolov8n.pt          # COCO 预训练初始化权重（离线重训用）
+├── backup_synthetic/                  # 旧默认权重备份目录
+├── reports_real2/                     # 新版真实全量评估报告（metrics、逐类 CSV、混淆矩阵、PR、预测网格、训练曲线、comparison、gradio_smoke.png）
 ├── reports/
 │   ├── metrics.json                   # 真实评估指标（总体/每类/混淆矩阵/训练信息）
 │   ├── per_class_metrics.csv
@@ -182,10 +217,10 @@ pip install -r requirements.txt
 ## 5. 快速开始（一键脚本）
 
 ```bash
-# 0) 可选：一键重建合成数据集（生成 600 张 → 7:2:1 分层划分 → 标注检查 → 统计可视化）
+# 0) 可选：一键重建旧版合成数据集（仅作对照；默认数据已是 dataset_real2）
 bash run_prepare_data.sh            # 加 --force 可重新生成
 
-# 1) 训练（数据不存在会自动准备；默认 20 epochs，CPU 约 9 分钟）
+# 1) 训练（默认读取 data.yaml → dataset_real2；20 epochs，CPU 实测量级约 82 分钟）
 bash run_train.sh                   # 可追加：--epochs 20 --imgsz 416 --batch 16 --device cpu
 
 # 2) 评估（生成 reports/metrics.json、每类 P/R、混淆矩阵、PR 曲线、预测图；并更新演示素材）
@@ -200,20 +235,27 @@ bash run_smoke.sh
 
 脚本会自动优先使用项目内 `.venv/bin/python`，否则使用 `python3`。
 
-> 仓库已经包含训练好的 `weights/best.pt`、合成数据集、评估报告与截图；**仅验收演示**可直接执行 `bash run_demo.sh`，无需重新训练。
+> 仓库已包含新版真实数据训练的默认权重 `weights/best.pt`（来自 `best_real2.pt`）、`dataset_real2`、`reports_real2/` 与旧合成数据对照产物；**仅验收演示**可直接执行 `bash run_demo.sh`，无需重新训练。
 
 ---
 
 ## 6. 数据集：合成演示数据与真实数据替换
 
-### 6.1 自带合成数据集（synthetic）
+### 6.1 默认真实数据集 dataset_real2
 
-- 生成：`python scripts/generate_synthetic_dataset.py --num-images 600 --seed 42`（约 90 秒，输出 `dataset/source/`）。
-- 划分：`python scripts/split_dataset.py --source dataset/source --output dataset --train 0.7 --val 0.2 --test 0.1 --seed 42 --remove-source`。
-- 结果：600 张 640×480 图片、1448 个目标框；train 421 张/1003 框，val 120 张/296 框，test 59 张/149 框；9 类各 160~161 个实例。
-- 合成变化：4 类背景（渐变/木纹/布料/深色台面）、光照方向与色温、暗角、噪声、JPEG 压缩；水果随机旋转/缩放/位置/相互遮挡；未熟=绿色，成熟=特征色（苹果红、香蕉黄、橙子橙），过熟=暗褐 + 黑斑/霉斑/褶皱。
-- 明确标记：文件名 `synthetic_*.jpg`；`data.yaml` 中 `synthetic: true`；`dataset/SYNTHETIC_DATASET.txt`、`dataset/DATASET_CARD.md`、`manifest.json` 均注明 synthetic。
-- 查看：`reports/dataset_samples.jpg`（9 类样例）、`reports/dataset_class_distribution.png`（分布）、`reports/dataset_stats.json`。
+- 来源：Fruit Ripeness（Roboflow Universe `fruitectives-team/fruit-ripeness-unjex` v2；Kaggle 镜像 `killa92/fruit-ripeness-object-detection-dataset`）。
+- 许可/署名：**CC BY 4.0**，Fruitectives Team（Roboflow Universe）；详见 `dataset_real2/ATTRIBUTION.txt`。
+- 处理流程：仅保留 Apple / Banana / Orange 三类水果，`Rotten` 并入 `Overripe`，输出 9 类；MD5 + 64 位 pHash（Hamming ≤ 5）去重并按来源图分组；分组 7:2:1 划分 train/val/test；val/test 不放任何过采样副本。
+- 规模：原始 15,239 张 → 过滤后 9,018 张 → 去重后 5,119 组 → 最终 **5,415 张图 / 6,562 个框**；train **3,879** 图 / 4,725 框，val 1,023 图 / 1,248 框，test 513 图 / 589 框。
+- 过采样（仅 train）：`orange_unripe` 52→208 框（4.0x，复制 156 张）、`orange_ripe` 138→300 框（2.174x，复制 140 张）。
+- 统计与配置：`dataset_real2/dataset_stats.json`、`data.yaml`（`synthetic: false`，含 `data_source` 与 CC BY 4.0 署名）、`data_real2.yaml`。
+- 复现准备命令：
+```bash
+python scripts/prepare_real_data.py --raw-dir /workspace/real_data/extracted \
+  --output dataset_real2 --data-yaml data_real2.yaml --target-images 0 --seed 42
+```
+
+> 旧版合成数据集（600 张）与旧版真实子集（2,650 张）仅保留作对照；**合成数据版指标仅作对照**，不代表真实场景精度。
 
 ### 6.2 换成实拍数据（完整规范见 `docs/annotation_guide.md`）
 
@@ -243,14 +285,15 @@ python scripts/dataset_stats.py --dataset dataset --data data.yaml --reports rep
 ## 7. 训练
 
 ```bash
-python scripts/train.py --epochs 20 --imgsz 416 --batch 16 --device cpu --patience 8
+python scripts/train.py --data data.yaml --epochs 20 --imgsz 416 --batch 16 --device cpu --patience 8 --seed 42
 ```
 
+- 新版真实全量训练配置：`data.yaml` → `dataset_real2`；YOLOv8n 从 COCO 预训练 `weights/pretrained/yolov8n.pt` 起步；`imgsz=416`、`batch=16`、`device=cpu`、`seed=42`、`epochs=20`、`patience=8`；实测 20/20 轮、最优 epoch 20、耗时 4,926.2s（约 82 分钟）。
 - 默认配置：`configs/train_cpu.yaml`（命令行参数覆盖）。模型默认 `weights/pretrained/yolov8n.pt`（不存在时尝试自动下载 `yolov8n.pt`，失败退回 `yolov8n.yaml` 从头训练）。
 - 数据增强：`mosaic=1.0`、`mixup=0.15`、`hsv_h=0.015 / hsv_s=0.70 / hsv_v=0.40`、`fliplr=0.50`、`flipud=0.10`、`degrees=15`、`translate=0.10`、`scale=0.50`、`shear=2.0`、`erasing=0.20`、`close_mosaic=3`。
 - 早停：`patience=8`（验证集 fitness 连续 8 轮不提升则停止）。
 - 优化器：AdamW，`lr0=0.0015`，余弦学习率，`warmup_epochs=1`，`workers=0`，`amp=false`，`deterministic=true`，`seed=42`。
-- 训练结束自动同步：`weights/best.pt`、`weights/last.pt`、`reports/results.csv`、`reports/results.png`、`reports/training_curves.png`、`reports/training_summary.json`（轮数、耗时、最优轮、配置、环境）。
+- 训练结束自动同步：`weights/best.pt`、`weights/last.pt`、`reports/results.csv`、`reports/results.png`、`reports/training_curves.png`、`reports/training_summary.json`（轮数、耗时、最优轮、配置、环境）。新版真实全量产物位于 `reports_real2/` 与 `weights/best_real2.pt` / `last_real2.pt`。
 - 原始训练目录保留在 `runs/train/fruit_yolov8n/`（含 `args.yaml`、批次图、`labels.jpg` 等）。
 - 恢复训练：`python scripts/train.py --resume runs/train/fruit_yolov8n/weights/last.pt`。
 
@@ -259,9 +302,9 @@ python scripts/train.py --epochs 20 --imgsz 416 --batch 16 --device cpu --patien
 ## 8. 评估
 
 ```bash
-python scripts/evaluate.py --model weights/best.pt --data data.yaml --split val
+python scripts/evaluate.py --model weights/best.pt --data data.yaml --split val --reports reports_real2 --output reports_real2/metrics.json
 # 测试集评估（另存，不覆盖 val 指标）
-python scripts/evaluate.py --model weights/best.pt --data data.yaml --split test --reports reports/test --output reports/metrics_test.json
+python scripts/evaluate.py --model weights/best.pt --data data.yaml --split test --reports /tmp/reports_real2_test --output /tmp/reports_real2_test/metrics_test.json
 ```
 
 - 采用 Ultralytics `YOLO.val()`：`conf=0.001`（mAP 计算标准低阈值）、`iou=0.6`、`imgsz=416`、`plots=True`；总体 mAP50/mAP50-95 直接来自验证器，每类 P/R/AP 来自 `metrics.box` 与 `ap_class_index` 映射。
@@ -274,7 +317,7 @@ python scripts/evaluate.py --model weights/best.pt --data data.yaml --split test
   - `training`：轮数、耗时、最优轮、配置、环境（来自 `training_summary.json`）；
   - `artifacts`：所有图表路径。
 - 图片输出：`confusion_matrix.png`、`confusion_matrix_normalized.png`、`confusion_matrix_conf25.png`（业务阈值可读版）、`PR_curve.png`、`P_curve.png`、`R_curve.png`、`F1_curve.png`、`val_batch*_labels/pred.jpg`、`prediction_grid.jpg`、`predictions/*.jpg`（按成熟度着色的预测可视化）、`per_class_metrics.csv`。
-- 再次提醒：合成数据上的高指标只说明模型学会了合成规则与链路正确，**不能代表真实场景精度**。
+- 默认真实数据集指标见 `reports_real2/`（val mAP50 0.8932 / mAP50-95 0.6481，test 0.8709 / 0.6446）；**合成数据版指标仅作对照**，不能代表真实场景精度。
 
 ---
 
@@ -354,7 +397,8 @@ python scripts/smoke_test.py
 ```
 
 - `tests/test_pipeline.py`：data.yaml 9 类顺序、标注检查器能捕获 7 类问题、合成图与框合法、统计/绘制/表格、模型推理、`metrics.json` 字段完整性。
-- `scripts/smoke_test.py`：关键交付文件齐全；600 张标注检查通过；`metrics.json` 为 synthetic 且完整；加载 `best.pt` 对测试图推理并保存；合成 1.2 秒视频走完 `process_video`（校验 H.264 与帧数）；启动本地 MJPEG HTTP 服务模拟 IP Webcam `/video`，用 `stream_frames` 拉流 3 帧并检测。
+- `scripts/smoke_test.py`：关键交付文件齐全；旧合成数据链路回归；加载 `best.pt` 对测试图推理并保存；视频走完 `process_video`（校验 H.264 与帧数）；启动本地 MJPEG HTTP 服务模拟 IP Webcam `/video`，用 `stream_frames` 拉流 3 帧并检测。
+- 新版默认真实数据 Gradio 冒烟：使用 `weights/best.pt` 上传 test 图片与示例视频，截图见 `reports_real2/gradio_smoke.png`。
 
 ---
 
@@ -380,7 +424,7 @@ python scripts/make_demo_assets.py --skip-detected-video   # 重新合成界面�
 
 ## 13. 已知限制与注意事项
 
-1. **合成数据 ≠ 真实精度**：合成图像的纹理、光照、遮挡、背景与真实水果照片存在域差异；`mAP` 高只说明链路正确。真实场景必须换实拍数据重训与评估，报告中分开列指标。
+1. **默认已切真实数据**：默认模型与 `data.yaml` 指向 `dataset_real2`（真实公开数据，CC BY 4.0）；仓库保留的合成数据版指标仅作对照，合成与真实照片存在域差异，不能代表真实场景精度。
 2. **类别范围固定**：仅 3 种水果 × 3 个成熟度；不识别其他水果、切开的果盘、腐烂细分类型；过熟/霉变统一归为 `*_overripe`。
 3. **遮挡与密集场景**：严重遮挡（>70%）未标注；密集堆叠、极小目标、强反光/逆光下真实场景可能漏检/误检；训练增强的旋转为 ±15°，虽然合成数据包含更大旋转，但实拍极端角度仍建议补数据。
 4. **CPU 性能**：推理约 10~20 ms/图（YOLOv8n, 416, 5 核 CPU）；视频按 12 FPS 抽帧，30 秒 30fps 视频约需 30~60 秒处理；Gradio 视频最长 60 秒，超时截断。
@@ -391,7 +435,7 @@ python scripts/make_demo_assets.py --skip-detected-video   # 重新合成界面�
 9. **中文字体**：图片上的中文标签依赖系统 CJK 字体（Noto Sans CJK / 微软雅黑 / 苹方等，自动探测；也可用 `FRUIT_CJK_FONT=/path/to/font.ttf` 指定）；无中文字体时 PIL 回退字体可能显示方块，界面 HTML 仍正常。
 10. **合成数据生成可复现性**：依赖 NumPy 随机数与版本；跨 NumPy 大版本不保证逐像素一致。
 11. **混淆矩阵**：来自 Ultralytics 验证器（`conf=0.001`、`plots=True`），行=预测、列=真实；大量低置信度假阳性会出现在 background 列，属正常现象；如需业务阈值下的矩阵可基于 `predictions` 另行统计。
-12. **`test` 集**：默认 `metrics.json` 为 val 指标；test 指标请用 `--split test --reports reports/test --output reports/metrics_test.json` 单独生成（不要把 test 图表写进 `reports/` 根目录，否则会覆盖 val 图表）。
+12. **`test` 集**：默认 `metrics.json` 为 val 指标；test 指标见 `reports_real2/metrics_test.json`，可用 `--split test --reports <临时目录> --output <临时目录>/metrics_test.json` 单独生成（不要把 test 图表写进 val 报告根目录，否则会覆盖 val 图表）。
 
 ---
 
@@ -427,4 +471,4 @@ python scripts/make_demo_assets.py --skip-detected-video   # 重新合成界面�
 - [x] README、requirements、一键脚本（train/eval/demo/prepare/smoke）、`best.pt`、数据集与 `data.yaml`、最小测试、冒烟检查。
 - [x] 沙盒真实训练、val 评估、Gradio 启动与截图；`docs/screenshots/` 与 `docs/demo_assets/`。
 - [x] 演示视频脚本与素材（界面录屏片段、前后对比图、带标注视频）。
-- [x] 如实声明合成数据仅证明链路正确，不代表真实场景精度。
+- [x] 默认数据集与权重已切换为真实全量新版（`dataset_real2`、`best_real2.pt` → `weights/best.pt`），并如实注明数据来源、CC BY 4.0 许可及「合成数据版指标仅作对照」。

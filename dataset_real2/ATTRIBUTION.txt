@@ -1,0 +1,25 @@
+数据集归属与许可声明（ATTRIBUTION）
+============================================================
+原始数据集：Fruit Ripeness（Roboflow Universe）
+  Workspace / Project: fruitectives-team / fruit-ripeness-unjex（Version 2）
+  URL: https://universe.roboflow.com/fruitectives-team/fruit-ripeness-unjex/dataset/2
+  许可：Creative Commons Attribution 4.0 International（CC BY 4.0）
+  https://creativecommons.org/licenses/by/4.0/
+  署名：Fruitectives Team（Roboflow Universe）
+
+Kaggle 镜像（本次下载来源）：
+  https://www.kaggle.com/datasets/killa92/fruit-ripeness-object-detection-dataset
+  https://www.kaggle.com/api/v1/datasets/download/killa92/fruit-ripeness-object-detection-dataset
+  Kaggle 页面标注许可：Apache-2.0；原始 Roboflow 项目标注许可：CC BY 4.0。
+  本数据集按更严格的 CC BY 4.0 要求保留署名与许可声明。
+
+本目录的修改（由 scripts/prepare_real_data.py 生成）：
+  - 仅保留 Apple / Banana / Orange 三种水果；
+  - 将 Rotten 合并到 Overripe，输出 9 类（apple_unripe/ripe/overripe, banana_*, orange_*）；
+  - 使用 MD5 + 64 位 pHash 去重，剔除同图增强副本，并按来源图分组；
+  - 按 7:2:1 重新划分 train/val/test；
+  - 保留去重后的全部 5119 张唯一来源图（不设数量上限）；
+  - train 中 orange_unripe / orange_ripe 按需复制过采样（仅 train，val/test 无过采样副本）；
+  - 图像内容未做其他修改（保持原始 JPEG）。
+
+再次分发或发表时请保留本声明，并引用 Fruitectives Team 的 Fruit Ripeness 数据集。

@@ -148,6 +148,20 @@ class UnionFind:
             self.rank[ra] += 1
 
 
+def environment_versions() -> str:
+    """检查并返回关键 Python 依赖版本（缺失会直接抛错）。"""
+    import platform
+    import torch
+    import ultralytics
+    import cv2
+    import PIL
+
+    return (
+        f"python={platform.python_version()} torch={torch.__version__} "
+        f"ultralytics={ultralytics.__version__} opencv={cv2.__version__} Pillow={PIL.__version__}"
+    )
+
+
 def verify_and_extract(zip_path: Path, raw_dir: Path) -> Path:
     """校验 zip CRC 并解压；返回包含 data.yaml 的源根目录。"""
     if (raw_dir / "data.yaml").exists():
@@ -156,7 +170,7 @@ def verify_and_extract(zip_path: Path, raw_dir: Path) -> Path:
     if not zip_path.exists():
         raise FileNotFoundError(f"找不到 zip 且 raw-dir 未解压: {zip_path}")
     size = zip_path.stat().st_size
-    print(f"[1/6] 校验 zip: {zip_path} ({size} bytes, 期望 {EXPECTED_ZIP_SIZE}) ...", flush=True)
+    print(f"[阶段 2/5] 准备源数据：校验 zip {zip_path} ({size} bytes, 期望 {EXPECTED_ZIP_SIZE}) ...", flush=True)
     if size != EXPECTED_ZIP_SIZE:
         print(f"[警告] zip 大小与预期不同（可能 Kaggle 更新版本）: {size} vs {EXPECTED_ZIP_SIZE}")
     t0 = time.time()
@@ -189,7 +203,7 @@ def collect_candidates(source_root: Path, mapping: dict[int, int]) -> tuple[list
         for img in sorted(img_dir.iterdir()):
             if img.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp", ".webp"}:
                 tasks.append((split, img, lbl_dir / f"{img.stem}.txt"))
-    print(f"[2/6] 扫描源数据: {len(tasks)} 张图片，过滤/映射为 9 类 ...", flush=True)
+    print(f"[阶段 2/5] 扫描过滤: 扫描源图 {len(tasks)} 张，过滤/映射为 9 类 ...", flush=True)
 
     def work(item: tuple[str, Path, Path]) -> dict[str, Any] | None:
         split, img_path, lbl_path = item
@@ -234,7 +248,7 @@ def collect_candidates(source_root: Path, mapping: dict[int, int]) -> tuple[list
 
 
 def deduplicate(candidates: list[dict[str, Any]], phash_threshold: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    print(f"[3/6] 去重: MD5 精确去重 + pHash（Hamming <= {phash_threshold}）+ 类别签名 ...", flush=True)
+    print(f"[阶段 3/5] 去重: MD5 精确去重 + 64-bit pHash（Hamming <= {phash_threshold}）+ 类别签名 ...", flush=True)
     n = len(candidates)
     uf = UnionFind(n)
     md5_map: dict[str, int] = {}
@@ -301,7 +315,8 @@ def class_counts(records: list[dict[str, Any]], key: str = "boxes") -> dict[str,
     return {name: int(counts.get(i, 0)) for i, name in enumerate(CLASS_NAMES)}
 
 
-def select_balanced_subset(groups: list[dict[str, Any]], target_images: int, rng: random.Random) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def select_balanced_subset(groups: list[dict[str, Any]], target_images: int | None, rng: random.Random) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """target_images 为 None/<=0 时不设上限，保留去重后的全部来源图组。"""
     total_boxes_by_class = Counter()
     for g in groups:
         for b in g["boxes"]:
@@ -316,7 +331,8 @@ def select_balanced_subset(groups: list[dict[str, Any]], target_images: int, rng
         by_primary[g["primary_class"]].append(g)
     for c in range(len(CLASS_NAMES)):
         rng.shuffle(by_primary[c])
-    if len(groups) <= target_images:
+    full_mode = target_images is None or target_images <= 0 or len(groups) <= target_images
+    if full_mode:
         selected = list(groups)
         quotas = {c: len(by_primary[c]) for c in range(len(CLASS_NAMES))}
     else:
@@ -338,7 +354,8 @@ def select_balanced_subset(groups: list[dict[str, Any]], target_images: int, rng
     for idx, g in enumerate(selected, start=1):
         g["group_id"] = f"G{idx:05d}"
     return selected, {
-        "target_images": target_images,
+        "target_images": None if full_mode else target_images,
+        "mode": "full" if full_mode else "capped",
         "available_groups": len(groups),
         "selected_groups": len(selected),
         "primary_class_rule": "rarest target class present in image (by global target box count)",
@@ -391,11 +408,19 @@ def oversample_train(splits: dict[str, list[dict[str, Any]]], min_boxes: int, ma
         before = counts[c]
         deficit = max(0, min_boxes - before)
         if deficit <= 0:
-            summary["per_class"][CLASS_NAMES[c]] = {"before_boxes": before, "after_boxes": before, "copies_added": 0}
+            summary["per_class"][CLASS_NAMES[c]] = {
+                "before_boxes": before,
+                "after_boxes": before,
+                "copies_added": 0,
+                "multiplier": 1.0,
+                "repeat_rounds_used": 0,
+                "copies_per_source_histogram": {},
+            }
             continue
         candidates = [g for g in train if any(int(b[0]) == c for b in g["boxes"])]
         rng.shuffle(candidates)
         copies: list[dict[str, Any]] = []
+        repeat_rounds_used = 0
         repeat_round = 1
         while deficit > 0 and repeat_round <= max_repeat and candidates:
             progressed = False
@@ -416,6 +441,7 @@ def oversample_train(splits: dict[str, list[dict[str, Any]]], min_boxes: int, ma
                 progressed = True
             if not progressed:
                 break
+            repeat_rounds_used = repeat_round
             repeat_round += 1
         for idx, ng in enumerate(copies, start=1):
             ng["group_id"] = f"{ng.get('group_id', 'G')}_os{ng['oversample_repeat']}_{idx:02d}"
@@ -424,7 +450,16 @@ def oversample_train(splits: dict[str, list[dict[str, Any]]], min_boxes: int, ma
             extra_copies.append(ng)
             for b in ng["boxes"]:
                 counts[int(b[0])] += 1
-        summary["per_class"][CLASS_NAMES[c]] = {"before_boxes": before, "after_boxes": counts[c], "copies_added": len(copies)}
+        after = counts[c]
+        copies_hist = Counter(int(ng["oversample_repeat"]) for ng in copies)
+        summary["per_class"][CLASS_NAMES[c]] = {
+            "before_boxes": before,
+            "after_boxes": after,
+            "copies_added": len(copies),
+            "multiplier": round(after / before, 3) if before else 0.0,
+            "repeat_rounds_used": repeat_rounds_used,
+            "copies_per_source_histogram": {str(k): int(v) for k, v in sorted(copies_hist.items())},
+        }
     return {"summary": summary, "copies": extra_copies}
 
 
@@ -438,8 +473,9 @@ def write_dataset(
     subset_stats: dict[str, Any],
     oversample_info: dict[str, Any],
     raw_counts: dict[str, Any],
+    scan_stats: dict[str, Any],
 ) -> dict[str, Any]:
-    print(f"[5/6] 写出 YOLO 数据集到 {output_dir} ...", flush=True)
+    print(f"[阶段 5/5] 写入: 写出 YOLO 数据集到 {output_dir} ...", flush=True)
     ensure_dir(output_dir)
     for split in ("train", "val", "test"):
         for sub in ("images", "labels"):
@@ -527,17 +563,32 @@ def write_dataset(
         ],
     }
     save_json(manifest, output_dir / "manifest.json")
+    total_images = sum(s["images"] for s in split_stats.values())
+    total_boxes = sum(s["boxes"] for s in split_stats.values())
     stats = {
         "generated_at": now_iso(),
         "synthetic": False,
         "source": source_info,
+        "scan": {
+            "source_images": int(scan_stats.get("source_images", 0)),
+            "target_images_before_dedup": int(scan_stats.get("target_images_before_dedup", 0)),
+            "source_names": scan_stats.get("source_names", []),
+        },
+        "summary": {
+            "raw_images": int(scan_stats.get("source_images", 0)),
+            "filtered_images": int(scan_stats.get("target_images_before_dedup", 0)),
+            "dedup_groups": int(dedup_stats.get("unique_groups", 0)),
+            "final_images": int(total_images),
+            "final_boxes": int(total_boxes),
+            "oversampled_images_added": int(sum(v.get("copies_added", 0) for v in oversample_info["summary"]["per_class"].values())),
+        },
         "dedup": dedup_stats,
         "subset": subset_stats,
         "oversampling": oversample_info["summary"],
         "counts_original": raw_counts,
         "counts_effective": effective_counts,
         "splits": split_stats,
-        "total": {"images": sum(s["images"] for s in split_stats.values()), "boxes": sum(s["boxes"] for s in split_stats.values())},
+        "total": {"images": int(total_images), "boxes": int(total_boxes)},
     }
     save_json(stats, output_dir / "dataset_stats.json")
 
@@ -561,7 +612,8 @@ Kaggle 镜像（本次下载来源）：
   - 将 Rotten 合并到 Overripe，输出 9 类（apple_unripe/ripe/overripe, banana_*, orange_*）；
   - 使用 MD5 + 64 位 pHash 去重，剔除同图增强副本，并按来源图分组；
   - 按 7:2:1 重新划分 train/val/test；
-  - 抽取约 {subset_stats.get('selected_groups')} 张均衡子集，train 中 orange_unripe / orange_ripe 做复制过采样；
+  - 保留去重后的全部 {subset_stats.get('selected_groups')} 张唯一来源图（不设数量上限）；
+  - train 中 orange_unripe / orange_ripe 按需复制过采样（仅 train，val/test 无过采样副本）；
   - 图像内容未做其他修改（保持原始 JPEG）。
 
 再次分发或发表时请保留本声明，并引用 Fruitectives Team 的 Fruit Ripeness 数据集。
@@ -585,14 +637,14 @@ Kaggle 镜像（本次下载来源）：
             "url": ROBOFLOW_URL,
             "kaggle_mirror": KAGGLE_PAGE,
             "attribution": "Fruitectives Team (Roboflow Universe), Fruit Ripeness, CC BY 4.0",
-            "modifications": "Apple/Banana/Orange only; Rotten merged into Overripe; MD5+pHash dedup; grouped 7:2:1 resplit; balanced subset; train oversampling for orange_unripe/orange_ripe",
+            "modifications": "Apple/Banana/Orange only; Rotten merged into Overripe; MD5+64-bit pHash dedup; grouped 7:2:1 resplit; full deduplicated dataset (no cap); train-only oversampling for orange_unripe/orange_ripe",
         },
         "maturity_groups": {"unripe": [0, 3, 6], "ripe": [1, 4, 7], "overripe": [2, 5, 8]},
     }
     data_yaml.write_text(
         "# 真实公开数据（非合成）配置，由 scripts/prepare_real_data.py 生成\n"
         "# 原始数据集：Fruit Ripeness (Roboflow Universe: fruitectives-team/fruit-ripeness-unjex v2)\n"
-        "# 许可：CC BY 4.0；详见 dataset_real/ATTRIBUTION.txt\n"
+        "# 许可：CC BY 4.0；详见 dataset_real2/ATTRIBUTION.txt\n"
         + yaml.safe_dump(data_cfg, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
     )
@@ -605,7 +657,7 @@ def main() -> int:
     parser.add_argument("--raw-dir", default="/workspace/real_data/extracted")
     parser.add_argument("--output", default=str(ROOT / "dataset_real"))
     parser.add_argument("--data-yaml", default=str(ROOT / "data.yaml"))
-    parser.add_argument("--target-images", type=int, default=2800)
+    parser.add_argument("--target-images", type=int, default=0, help="上限；0 表示不设上限，使用去重后全量")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--phash-threshold", type=int, default=5)
     parser.add_argument("--oversample-min-boxes", type=int, default=300)
@@ -614,6 +666,7 @@ def main() -> int:
     args = parser.parse_args()
 
     t0 = time.time()
+    print(f"[阶段 1/5] 环境检查: {environment_versions()}", flush=True)
     raw_dir = Path(args.raw_dir)
     source_root = raw_dir if args.skip_extract else verify_and_extract(Path(args.zip), raw_dir)
     if args.skip_extract and not (source_root / "data.yaml").exists():
@@ -635,8 +688,9 @@ def main() -> int:
     print("      去重后各类别框数（9 类原始唯一图）:", raw_counts, flush=True)
 
     rng = random.Random(args.seed)
-    selected, subset_stats = select_balanced_subset(groups, args.target_images, rng)
-    print(f"[4/6] 均衡子集: 选中 {len(selected)} 张 / {len(groups)} 组；各主类别配额: {subset_stats['quotas_by_primary_class']}", flush=True)
+    print(f"[阶段 4/5] 划分: 去重后 {len(groups)} 组，target_images={args.target_images or '无上限(全量)'} ...", flush=True)
+    selected, subset_stats = select_balanced_subset(groups, args.target_images if args.target_images > 0 else None, rng)
+    print(f"      选中 {len(selected)} 张 / {len(groups)} 组；各主类别配额: {subset_stats['quotas_by_primary_class']}", flush=True)
     splits = split_groups(selected, args.seed)
     over = oversample_train(splits, args.oversample_min_boxes, args.max_oversample_repeat, random.Random(args.seed + 1))
     print(f"[信息] 过采样（仅 train，orange_unripe/orange_ripe）: {over['summary']['per_class']}", flush=True)
@@ -649,9 +703,9 @@ def main() -> int:
         "source_names_count": len(source_names),
         "dropped_source_classes": dropped,
     }
-    stats = write_dataset(splits, Path(args.output), Path(args.data_yaml), args.seed, source_info, dedup_stats, subset_stats, over, raw_counts)
+    stats = write_dataset(splits, Path(args.output), Path(args.data_yaml), args.seed, source_info, dedup_stats, subset_stats, over, raw_counts, scan_stats)
 
-    print("[6/6] 完成")
+    print("[完成] 全部阶段结束")
     print(f"  输出目录: {Path(args.output).resolve()}")
     print(f"  实际图片: {stats['total']['images']} 张（train {stats['splits']['train']['images']} / val {stats['splits']['val']['images']} / test {stats['splits']['test']['images']}）")
     print(f"  实际框数: {stats['total']['boxes']}（train {stats['splits']['train']['boxes']} / val {stats['splits']['val']['boxes']} / test {stats['splits']['test']['boxes']}）")

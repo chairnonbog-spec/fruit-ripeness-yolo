@@ -146,10 +146,16 @@ PHONE_GUIDE_MD = """
 
 
 def _header_html(metrics: dict[str, Any] | None) -> str:
+    synthetic = bool((metrics or {}).get("dataset", {}).get("synthetic", False))
+    data_badge = (
+        '<span class="fr-badge fr-badge-warn">合成数据 synthetic 演示</span>'
+        if synthetic
+        else '<span class="fr-badge fr-badge-warn">真实数据 dataset_real2 · CC BY 4.0</span>'
+    )
     badges = [
         '<span class="fr-badge">9 类 · 3 水果 × 3 成熟度</span>',
         '<span class="fr-badge">YOLOv8n · CPU 可运行</span>',
-        '<span class="fr-badge fr-badge-warn">合成数据 synthetic 演示</span>',
+        data_badge,
     ]
     if metrics and metrics.get("overall"):
         o = metrics["overall"]
@@ -167,7 +173,8 @@ def _header_html(metrics: dict[str, Any] | None) -> str:
 
 
 def _footer_html(model_path: Path, imgsz: int, metrics: dict[str, Any] | None) -> str:
-    metric_line = "尚未找到 reports/metrics.json，请先运行评估脚本。"
+    synthetic = bool((metrics or {}).get("dataset", {}).get("synthetic", False))
+    metric_line = "尚未找到 reports_real2/metrics.json，请先运行评估脚本。"
     if metrics and metrics.get("overall"):
         o = metrics["overall"]
         metric_line = (
@@ -175,11 +182,17 @@ def _footer_html(model_path: Path, imgsz: int, metrics: dict[str, Any] | None) -
             f"mAP50-95 <b>{o.get('mAP50_95', 0):.4f}</b> · Precision <b>{o.get('precision', 0):.4f}</b> · "
             f"Recall <b>{o.get('recall', 0):.4f}</b>"
         )
+    if synthetic:
+        dataset_line = "数据集：程序化合成演示数据集（<b>synthetic</b>）"
+        note_line = "说明：合成数据指标仅用于证明训练、评估与演示链路正确，<b>不代表真实场景检测精度</b>；换成实拍数据后请重新训练与评估。"
+    else:
+        dataset_line = "数据集：真实公开数据集 <b>dataset_real2</b>（Fruit Ripeness，CC BY 4.0，署名 Fruitectives Team）"
+        note_line = "说明：真实全量数据指标见 <code>reports_real2/</code>；旧合成数据版指标仅作对照，不代表真实场景精度。"
     return f"""
 <div class="fr-footer">
-  <div>模型：<code>{model_path.name}</code>（YOLOv8n，输入尺寸 {imgsz}px，CPU 推理） · 数据集：程序化合成演示数据集（<b>synthetic</b>）</div>
+  <div>模型：<code>{model_path.name}</code>（YOLOv8n，输入尺寸 {imgsz}px，CPU 推理） · {dataset_line}</div>
   <div>{metric_line}</div>
-  <div>说明：合成数据指标仅用于证明训练、评估与演示链路正确，<b>不代表真实场景检测精度</b>；换成实拍数据后请重新训练与评估。</div>
+  <div>{note_line}</div>
 </div>
 """
 
@@ -208,7 +221,9 @@ def create_demo(
     """构建 Gradio 界面并返回 (demo, detector)。"""
     resolved_model = find_model_path(model_path) if model_path else find_model_path()
     detector = FruitDetector(resolved_model, imgsz=imgsz, device=device)
-    metrics = load_json(ROOT / "reports" / "metrics.json", default=None)
+    metrics = load_json(ROOT / "reports_real2" / "metrics.json", default=None)
+    if metrics is None:
+        metrics = load_json(ROOT / "reports" / "metrics.json", default=None)
 
     def _image_examples() -> list[list[str]]:
         if not EXAMPLES_DIR.is_dir():
@@ -344,7 +359,7 @@ def create_demo(
                             btn_clear_img = gr.Button("清空", scale=1)
                         examples = _image_examples()
                         if examples:
-                            gr.Examples(examples=examples, inputs=[img_in], label="示例图片（合成测试集，点击载入后点「开始检测」）", examples_per_page=3)
+                            gr.Examples(examples=examples, inputs=[img_in], label="示例图片（点击载入后点「开始检测」）", examples_per_page=3)
                     with gr.Column(scale=1):
                         gr.HTML('<div class="fr-panel-title">2. 检测结果（按成熟度着色）</div>')
                         img_out = gr.Image(type="pil", label="检测结果", height=350, interactive=False)
@@ -532,7 +547,7 @@ def main() -> int:
     print(f"  模型   : {detector.model_path}")
     print(f"  类别   : {', '.join(detector.class_names)}")
     print(f"  地址   : http://127.0.0.1:{args.port}  （监听 {args.host}）")
-    print("  提示   : 合成数据仅用于验证链路；手机 IP Webcam 地址格式 http://手机IP:8080/video")
+    print("  提示   : 默认真实数据集 dataset_real2；手机 IP Webcam 地址格式 http://手机IP:8080/video")
     print("=" * 64)
     demo.queue(default_concurrency_limit=8, max_size=32)
     demo.launch(
